@@ -104,3 +104,4 @@ table.data th, table.data td { padding: 3px 10px; text-align: right; border-bott
 @media (max-width: 600px) { svg.chart .tick { font-size: 19px; } svg.chart .axis, svg.chart .label { font-size: 20px; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (max-width: 480px) { table.data { display: block; overflow-x: auto; font-size: 12.5px; } table.data th, table.data td { padding: 3px 7px; } }
