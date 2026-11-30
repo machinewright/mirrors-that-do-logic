@@ -105,3 +105,12 @@ table.data th, table.data td { padding: 3px 10px; text-align: right; border-bott
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (max-width: 480px) { table.data { display: block; overflow-x: auto; font-size: 12.5px; } table.data th, table.data td { padding: 3px 7px; } }
+/* Windows contrast themes drop backgrounds and recolour HTML text, but not SVG text. */
+@media (forced-colors: active) {
+  button[aria-current="true"], button[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+  svg.chart .tick, svg.chart .axis, svg.chart .label, svg.chart .label.strong { fill: CanvasText; }
+  svg.chart .series { stroke: CanvasText; }
+  svg.chart .dot { fill: CanvasText; stroke: Canvas; }
+  .chip.on { border: 3px solid Highlight; padding: 0 7px; }
+  .legend i, .race-track, .race-bar { forced-color-adjust: none; }
+}
