@@ -1,7 +1,7 @@
 // Optimistic ("ghost") beam tracing for the essay's widgets.
 // decided[i]: -1 = undecided (the piece sends light both ways), otherwise the piece's rot.
 // Pieces that aren't rotatable ignore `decided`. Every segment downstream of an undecided piece is
-// marked ghost: it shows where light *might* go, not where it does.
+// marked ghost (d: how far the light has come when the segment starts, in squares): it shows where light *might* go, not where it does.
 import { at, inBounds, reflect, colorOf, DX, DY, WALL, EMITTER, FILTER, TARGET, MIRROR, SPLITTER } from './engine.js';
 
 export const UNDECIDED = -1;
@@ -13,12 +13,12 @@ export function traceGhost(g, decided) {
   const seen = new Set(); // (cell*4+dir)*8+color*2+ghost
   const queue = [];
   g.cells.forEach((c, i) => {
-    if (c.type === EMITTER) queue.push([i % g.w, Math.floor(i / g.w), c.dir, colorOf(c), false]);
+    if (c.type === EMITTER) queue.push([i % g.w, Math.floor(i / g.w), c.dir, colorOf(c), false, 0]);
   });
   while (queue.length) {
-    let [x, y, dir, color, ghost] = queue.pop();
+    let [x, y, dir, color, ghost, d0] = queue.shift();
     const sx = x, sy = y;
-    const seg = (x2, y2) => segments.push({ x1: sx, y1: sy, x2, y2, color, ghost });
+    const seg = (x2, y2) => segments.push({ x1: sx, y1: sy, x2, y2, color, ghost, d: d0 });
     for (;;) {
       const nx = x + DX[dir], ny = y + DY[dir];
       if (!inBounds(g, nx, ny)) { seg(x + DX[dir] * 0.5, y + DY[dir] * 0.5); break; }
@@ -26,7 +26,7 @@ export function traceGhost(g, decided) {
       if (seen.has(key)) { seg(nx, ny); break; }
       seen.add(key);
       x = nx; y = ny;
-      const i = y * g.w + x, c = at(g, x, y);
+      const i = y * g.w + x, c = at(g, x, y), far = d0 + Math.abs(x - sx) + Math.abs(y - sy);
       reached.add(i);
       if (c.type === WALL || c.type === EMITTER) { seg(x - DX[dir] * 0.5, y - DY[dir] * 0.5); break; }
       if (c.type === FILTER && colorOf(c) !== color) { seg(x, y); break; }
@@ -38,9 +38,9 @@ export function traceGhost(g, decided) {
         seg(x, y);
         const d = rotatable(c) ? decided[i] : c.rot;
         if (d === UNDECIDED) {
-          queue.push([x, y, reflect(0, dir), color, true], [x, y, reflect(1, dir), color, true]);
-        } else queue.push([x, y, reflect(d, dir), color, ghost]);
-        if (c.type === SPLITTER) queue.push([x, y, dir, color, ghost]); // passes straight either way
+          queue.push([x, y, reflect(0, dir), color, true, far], [x, y, reflect(1, dir), color, true, far]);
+        } else queue.push([x, y, reflect(d, dir), color, ghost, far]);
+        if (c.type === SPLITTER) queue.push([x, y, dir, color, ghost, far]); // passes straight either way
         break;
       }
     }

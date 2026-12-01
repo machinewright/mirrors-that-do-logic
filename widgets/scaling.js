@@ -30,7 +30,7 @@ export function mount(el) {
       tip.hidden = false;
       tip.innerHTML = `<b>${r.n} variables</b>, ${r.m} clauses<br>${r.unsat.toLocaleString('en-US')} positions (median of ${r.k} unsatisfiable formulas)<br>2<sup>${r.n}</sup> = ${(2 ** r.n).toLocaleString('en-US')}`;
       const bb = svg.getBoundingClientRect(), s = bb.width / W;
-      tip.style.left = `${Math.min(x(r.n) * s, bb.width - 230)}px`; tip.style.top = `${y(r.unsat) * s + 12}px`;
+      tip.style.left = `${Math.min(x(r.n) * s, Math.max(0, bb.width - 230))}px`; tip.style.top = `${y(r.unsat) * s + 12}px`;
     };
     add('circle', { cx: x(r.n), cy: y(r.unsat), r: 4.5, class: 'dot' });
     const hit = add('circle', { cx: x(r.n), cy: y(r.unsat), r: 14, class: 'hit', tabindex: 0, role: 'img',
