@@ -115,7 +115,7 @@ export function makeBench(g, opts) {
       const move = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
       if (!move && e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault(); const had = cursor >= 0; if (!had) cursor = free[0];
-      if (!move) opts.onActivate(cursor);
+      if (!move) { if (had || free.length === 1) opts.onActivate(cursor); } // the first key only shows and names a piece
       else if (had) { const [x, y] = pos(cursor); let best = Infinity, to = cursor; // the nearest movable piece that way
         for (const m of free) { const [mx, my] = pos(m), along = (mx - x) * move[0] + (my - y) * move[1], across = Math.abs((mx - x) * move[1] + (my - y) * move[0]);
           if (along > 0 && along + 2 * across < best) { best = along + 2 * across; to = m; } }
@@ -153,7 +153,7 @@ export function makeMachine(o) {
   vars.forEach((c, i) => { const v = o.start?.[i]; state[c] = v === undefined || v === true ? 0 : v === null ? UNDECIDED : 1; });
   const vals = () => vars.map((c) => (state[c] === UNDECIDED ? null : state[c] === 0));
   const bench = makeBench(g, { switches: vars, ghosts: o.ghosts, keys: o.unbolt, onActivate: act, reach: o.unbolt ? 0.6 : 1.4,
-    label: o.label || 'The machine: light falls from a lamp under each switch, along splitters, to the guests’ lanterns on the right. The switches and the guests are listed beside it.',
+    label: o.label || 'The machine: light falls from a lamp under each switch, along splitters, to the guests’ lanterns on the right. The switches are above it, the guests are listed beside it.',
     describe: (i) => { const v = vars.indexOf(i); if (v >= 0) return `Switch ${spoken(v)}`; const c = g.cells[i]; return `${c.type === SPLITTER ? 'Splitter' : 'Mirror'} in row ${i % g.w + 1}, column ${Math.floor(i / g.w) + 1}, ${state[i] === c.rot ? 'as built' : 'flipped'}`; } });
   const btns = vars.map((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.innerHTML = `<span class="tag">${o.tag ? o.tag(i) : f.names[i]}</span><span class="val"></span>`; b.onclick = () => act(c); return b; });
   row.append(...btns);
@@ -175,10 +175,12 @@ export function makeMachine(o) {
   function fit() {
     const W = el.clientWidth; if (!W) return;
     const em = parseFloat(getComputedStyle(el).fontSize) / 15, side = Math.max(112 * em, Math.min(230 * em, W * 0.36));
-    const c = Math.max(o.minCell ?? 10, Math.min(Math.round((o.cell ?? 20) * Math.max(1, em * 0.8)), Math.floor((W - side) / bench.cols)));
-    const below = () => [...list.children].some((li) => li.scrollHeight > 4 * c + 1) || bench.cols * c + 100 * em > W;
-    el.classList.remove('below'); el.style.setProperty('--cell', `${c}px`); el.style.setProperty('--n', n); el.style.setProperty('--side', `${Math.max(96, W - bench.cols * c - 8)}px`);
-    el.classList.toggle('below', below()); el.classList.toggle('tiny', c * 3 < 34 * em);
+    const cap = Math.round((o.cell ?? 20) * Math.max(1, em * 0.8)); let c = Math.max(10, Math.min(cap, Math.floor((W - side) / bench.cols)));
+    el.classList.remove('below'); el.style.setProperty('--n', n); el.style.setProperty('--cell', `${c}px`);
+    if ([...list.children].some((li) => li.scrollHeight > 4 * c + 1) || bench.cols * c + 100 * em > W) { // no room beside: the wishes go underneath
+      c = Math.max(10, Math.min(cap, Math.floor(W / (bench.cols + 1)))); el.classList.add('below'); el.style.setProperty('--cell', `${c}px`);
+    }
+    el.classList.toggle('tiny', c * 3 < 44 * em);
     if (c !== cell) { cell = c; bench.size(c); }
   }
   new ResizeObserver(fit).observe(el);

@@ -4,7 +4,7 @@
 import { SCALING } from '../src/scaling-data.js';
 const NS = 'http://www.w3.org/2000/svg';
 export function mount(el) {
-  const W = 620, H = 300, L = 56, R = 110, T = 16, B = 44;
+  const W = 620, H = 300, L = 64, R = 128, T = 16, B = 44;
   const ns = SCALING.rows.map((r) => r.n), n0 = Math.min(...ns), n1 = Math.max(...ns);
   const yMax = Math.ceil(Math.log10(2 ** n1)), x = (n) => L + (n - n0) / (n1 - n0) * (W - L - R);
   const y = (v) => T + (1 - Math.log10(v) / yMax) * (H - T - B);

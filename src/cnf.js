@@ -23,8 +23,8 @@ export function parseCNF(text, { maxVars = 8, maxClauses = 10 } = {}) {
     clauses.push(lits);
   }
   if (!clauses.length) throw new Error('Type at least one clause, like  x | !y.');
-  if (names.length > maxVars) throw new Error(`At most ${maxVars} variables, please (the board gets tall).`);
-  if (clauses.length > maxClauses) throw new Error(`At most ${maxClauses} clauses, please (the board gets wide).`);
+  if (names.length > maxVars) throw new Error(`At most ${maxVars} variables, please (the board gets wide).`);
+  if (clauses.length > maxClauses) throw new Error(`At most ${maxClauses} clauses, please (the board gets tall).`);
   return { names, clauses };
 }
 export const litText = (names, l) => (l < 0 ? '¬' : '') + names[Math.abs(l) - 1];

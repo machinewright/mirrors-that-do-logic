@@ -38,14 +38,14 @@ export function mount(el) {
       onChange: (s) => { if (it || over) return;
         const lost = s.lost.map((x, j) => (x ? e().guests[j] : '')).filter(Boolean), open = s.vals.includes(null), won = s.lit.every(Boolean);
         say.innerHTML = won ? `${where(s.vals)} Everyone is pleased${open ? ', whatever the rest' : ''}.` : lost.length ? `${where(s.vals)} <b class="bad">${lost.join(' and ')} can’t be pleased${open ? ', whatever the rest' : ''}.</b> A search backs up here.`
-          : `${where(s.vals)} Everyone can still get light, solid or dashed, so a search would carry on.`;
+          : `${where(s.vals)} Everyone can still get light, ${s.lit.some(Boolean) ? 'solid or dashed' : 'if only the dashed kind'}, so a search would carry on.`;
         drawTree(null); } });
     stage.replaceChildren(m.el); m.init();
   }
   function drawTree(at) {
     const W = 480, H = 250, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', `Search tree: ${seen.size} of 31 positions looked at.`);
-    const xy = (p) => { let lo = 0, hi = W; for (const c of p) { const mid = (lo + hi) / 2; if (c === 'y') hi = mid; else lo = mid; } return [(lo + hi) / 2, 16 + p.length * 54]; };
+    const xy = (p) => { let lo = 64, hi = W + 10; for (const c of p) { const mid = (lo + hi) / 2; if (c === 'y') hi = mid; else lo = mid; } return [(lo + hi) / 2, 16 + p.length * 54]; };
     const add = (tag, a, text) => { const x = document.createElementNS(NS, tag); for (const q in a) x.setAttribute(q, a[q]); if (text) x.textContent = text; svg.append(x); };
     const rec = (p) => { if (p.length === N) return; const [x, y] = xy(p); for (const c of 'yn') { const [x2, y2] = xy(p + c); add('path', { d: `M${x},${y}L${x2},${y2}`, class: seen.has(p + c) ? 'edge on' : 'edge' }); rec(p + c); } };
     rec('');

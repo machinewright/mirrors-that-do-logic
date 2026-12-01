@@ -26,15 +26,14 @@ export function mount(el) {
       guest: (j) => `<b>${e.guests[j]}</b> <span>${wishes(TOPPINGS, e.clauses[j])}</span>`, onChange });
     stage.replaceChildren(m.el); m.init();
   }
-  function onChange(s) { last = s; mem[k].vals = s.vals; if (s.lit.every(Boolean)) { mem[k].done = 'won'; mem[k].claim = null; } render(); }
+  function onChange(s) { last = s; mem[k].vals = s.vals; if (s.lit.every(Boolean)) { mem[k].done = 'won'; mem[k].claim = null; } clearTimeout(timer);
+    el.classList.remove('won'); if (s.lit.every(Boolean)) timer = setTimeout(() => el.classList.add('won'), s.arrive); render(); }
   const list = (a) => (a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
   function render() {
     const e = EVENINGS[k], me = mem[k], out = leftOut(e.clauses, last.vals), won = !out.length;
     tabBtns.forEach((b, i) => { b.innerHTML = `${EVENINGS[i].name}${mem[i].done ? ` <span class="tick">${mem[i].done === 'won' ? '✓' : '✗'}</span>` : ''}`; b.setAttribute('aria-pressed', i === k);
       b.setAttribute('aria-label', EVENINGS[i].name + (mem[i].done === 'won' ? ', everyone happy' : mem[i].done ? ', cannot be done' : '')); });
     plate.innerHTML = pizzaSVG(TOPPINGS, last.vals); plate.setAttribute('role', 'img'); plate.setAttribute('aria-label', `The pizza: ${pizzaName(TOPPINGS, last.vals)}`);
-    clearTimeout(timer); el.classList.remove('won');
-    if (won) timer = setTimeout(() => el.classList.add('won'), last.arrive);
     const name = pizzaName(TOPPINGS, last.vals), Name = name[0].toUpperCase() + name.slice(1);
     let text = won ? `<b>${Name}.</b> Everyone gets a wish. ${e.name} is saved.` : `<b>${Name}.</b> ${list(out.map((j) => e.guests[j]))} ${out.length > 1 ? 'get' : 'gets'} nothing from ${out.length > 1 ? 'their lists' : 'their list'}.`;
     if (me.claim === 'right' && !me.show) text += ' You were right: it isn’t you.';
@@ -57,7 +56,7 @@ export function mount(el) {
       const p = h('p'); p.innerHTML = ok ? `Four toppings make 16 pizzas. ${ok === 1 ? 'Only one of them pleases' : `${ok} of them please`} everyone.`
         : '<b>You’re right, it isn’t you.</b> Four toppings make 16 pizzas, and every one of them leaves somebody out. Touch one to see it on the machine.';
       const grid = h('div', 'grid16');
-      sets.forEach((v) => { const out = leftOut(e.clauses, v), b = button('', () => { m.set(v); });
+      sets.forEach((v) => { const out = leftOut(e.clauses, v), b = button('', () => { m.set(v); stage.scrollIntoView({ block: 'nearest' }); });
         b.className = out.length ? '' : 'ok'; b.innerHTML = `${pizzaSVG(TOPPINGS, v)}<span>${out.length ? `without ${list(out.map((j) => e.guests[j]))}` : 'everyone'}</span>`;
         b.setAttribute('aria-label', `${pizzaName(TOPPINGS, v)}: ${out.length ? `leaves out ${list(out.map((j) => e.guests[j]))}` : 'everyone gets a wish'}`); grid.append(b); });
       all.replaceChildren(p, grid);
